@@ -12,11 +12,11 @@ export default function Header({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = useState(false);
   const [sub, setSub] = useState<string | null>(null);
   return (
-    <>
-      <Link href="/blog/five-procurement-workflows-agents-can-run" className="block bg-brand py-2 text-center text-[14px] text-white hover:bg-brand-mid">
+    <div className="relative z-40">
+      <Link href="/blog/five-procurement-workflows-agents-can-run" className="block truncate bg-brand px-4 py-2 text-center text-[13px] text-white hover:bg-brand-mid md:text-[14px]">
         Meet Scout: see what autonomous procurement looks like in practice →
       </Link>
-      <header className={`${overlay ? "absolute inset-x-0 top-[37px] z-40" : "relative z-40 bg-brand-deep"} `}>
+      <header className={overlay ? "absolute inset-x-0 top-full z-40" : "relative z-40 bg-brand-deep"}>
         <div className="wrap flex h-[72px] items-center justify-between">
           <Logo light />
           <nav className="hidden items-center lg:flex" onMouseLeave={() => setSub(null)}>
@@ -67,6 +67,6 @@ export default function Header({ signedIn }: { signedIn: boolean }) {
           </div>
         )}
       </header>
-    </>
+    </div>
   );
 }

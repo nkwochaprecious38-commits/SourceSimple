@@ -1,5 +1,4 @@
 -- SourceSimple schema (all objects prefixed ss_ so it can share a Supabase project with other apps). Run once in Supabase Dashboard > SQL Editor.
-create extension if not exists pgcrypto;
 
 create table if not exists ss_profiles (
   id uuid primary key references auth.users on delete cascade,
@@ -68,7 +67,7 @@ create table if not exists ss_contact_messages (
 
 -- Row level security
 do $$ declare t text; begin
-  foreach t in array array['profiles','subscriptions','suppliers','requests','sourcing_events','bids','contracts','contract_questions','invoices','notifications','usage_events','leads','contact_messages']
+  foreach t in array array['ss_profiles','ss_subscriptions','ss_suppliers','ss_requests','ss_sourcing_events','ss_bids','ss_contracts','ss_contract_questions','ss_invoices','ss_notifications','ss_usage_events','ss_leads','ss_contact_messages']
   loop execute format('alter table %I enable row level security', t); end loop;
 end $$;
 
@@ -76,7 +75,7 @@ create policy "ss own profile" on ss_profiles for all using (id = auth.uid()) wi
 create policy "read own subscription" on ss_subscriptions for select using (user_id = auth.uid());
 -- (ss_subscriptions are written only by the service role: Stripe webhook / admin page)
 do $$ declare t text; begin
-  foreach t in array array['suppliers','requests','sourcing_events','bids','contracts','contract_questions','invoices','notifications']
+  foreach t in array array['ss_suppliers','ss_requests','ss_sourcing_events','ss_bids','ss_contracts','ss_contract_questions','ss_invoices','ss_notifications']
   loop execute format('create policy "own rows" on %I for all using (user_id = auth.uid()) with check (user_id = auth.uid())', t); end loop;
 end $$;
 create policy "own usage read" on ss_usage_events for select using (user_id = auth.uid());
