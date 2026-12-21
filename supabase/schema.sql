@@ -98,3 +98,10 @@ insert into storage.buckets (id, name, public) values ('ss-contracts', 'ss-contr
 create policy "ss contracts read own" on storage.objects for select using (bucket_id = 'ss-contracts' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "ss contracts upload own" on storage.objects for insert with check (bucket_id = 'ss-contracts' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "ss contracts delete own" on storage.objects for delete using (bucket_id = 'ss-contracts' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- API role privileges (this project does not auto-grant them). RLS above still restricts rows.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on ss_profiles, ss_suppliers, ss_requests, ss_sourcing_events, ss_bids, ss_contracts, ss_contract_questions, ss_invoices, ss_notifications to authenticated;
+grant select on ss_subscriptions to authenticated;
+grant select, insert on ss_usage_events to authenticated;
+grant insert on ss_leads, ss_contact_messages to anon, authenticated;
