@@ -15,10 +15,11 @@ export async function POST(req: Request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET; if (!secret) return new Response("Webhook not configured", { status: 503 });
   const raw = await req.text();
   if (!verify(raw, req.headers.get("stripe-signature"), secret)) return new Response("Bad signature", { status: 400 });
-  const evt = JSON.parse(raw); const db = supabaseAdmin();
+  let evt: any; try { evt = JSON.parse(raw); } catch { return new Response("Bad payload", { status: 400 }); }
   if (evt.type === "checkout.session.completed") {
     const s = evt.data.object; if (s.payment_status !== "paid") return Response.json({ ok: true, ignored: "unpaid" });
     const plan = planByAmount(s.amount_total); if (!plan) return Response.json({ ok: true, ignored: "unknown amount" });
+    let db; try { db = supabaseAdmin(); } catch { return new Response("Server missing SUPABASE_SERVICE_ROLE_KEY", { status: 503 }); }
     let userId: string | null = s.client_reference_id || null;
     if (!userId && s.customer_details?.email) {
       const { data } = await db.auth.admin.listUsers({ perPage: 1000 });
@@ -28,6 +29,7 @@ export async function POST(req: Request) {
     await db.from("ss_subscriptions").upsert({ user_id: userId, plan, status: "active", source: "stripe", stripe_customer_id: s.customer || null, stripe_session_id: s.id, current_period_start: new Date().toISOString(), updated_at: new Date().toISOString() });
     await db.from("ss_notifications").insert({ user_id: userId, title: `${plan[0].toUpperCase() + plan.slice(1)} plan activated`, body: "Thanks for subscribing. Your new limits are live.", href: "/app/billing" });
   } else if (evt.type === "customer.subscription.deleted" && evt.data.object.customer) {
+    let db; try { db = supabaseAdmin(); } catch { return new Response("Server missing SUPABASE_SERVICE_ROLE_KEY", { status: 503 }); }
     await db.from("ss_subscriptions").update({ status: "canceled", updated_at: new Date().toISOString() }).eq("stripe_customer_id", evt.data.object.customer);
   }
   return Response.json({ received: true });
