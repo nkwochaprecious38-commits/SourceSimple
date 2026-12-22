@@ -6,7 +6,7 @@ export default function InvoiceForm({ suppliers }: { suppliers: { id: string; na
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setBusy(true); setErr(""); setRes(null); const form = e.currentTarget; const f = Object.fromEntries(new FormData(form)) as Record<string, any>;
     const sup = suppliers.find((s) => s.id === f.supplier_id);
-    const body = { supplier_id: sup?.id ?? null, supplier_name: sup?.name || f.supplier_name, invoice_number: f.invoice_number, po_number: f.po_number || null, invoice_amount: f.invoice_amount, po_amount: f.po_amount === "" ? null : f.po_amount, received_amount: f.received_amount === "" ? null : f.received_amount, invoice_date: f.invoice_date || null, due_date: f.due_date || null };
+    const body = { supplier_id: sup?.id ?? null, supplier_name: sup?.name || String(f.supplier_name || "").trim(), invoice_number: f.invoice_number, po_number: f.po_number || null, invoice_amount: f.invoice_amount, po_amount: f.po_amount === "" ? null : f.po_amount, received_amount: f.received_amount === "" ? null : f.received_amount, invoice_date: f.invoice_date || null, due_date: f.due_date || null };
     const r = await fetch("/api/invoices", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); const j = await r.json();
     if (!r.ok) setErr(j.error); else { setRes(j.match); form.reset(); router.refresh(); } setBusy(false);
   }
