@@ -24,8 +24,10 @@ export const planByAmount = (cents: number): PlanId | null =>
   cents === 4700 ? "starter" : cents === 5700 ? "professional" : cents === 9700 ? "business" : null;
 export function planLink(id: PlanId, userId?: string, email?: string) {
   const l = PLANS[id].link; if (!l) return "#";
-  const u = new URL(l);
-  if (userId) u.searchParams.set("client_reference_id", userId);
-  if (email) u.searchParams.set("prefilled_email", email);
-  return u.toString();
+  try {
+    const u = new URL(/^https?:\/\//i.test(l) ? l : `https://${l}`);
+    if (userId) u.searchParams.set("client_reference_id", userId);
+    if (email) u.searchParams.set("prefilled_email", email);
+    return u.toString();
+  } catch { return l; }
 }
